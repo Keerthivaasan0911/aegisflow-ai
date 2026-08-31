@@ -1,13 +1,23 @@
 """Top-level API router.
 
-Future route modules (auth, pipelines, telemetry, predictions, etc.) will
-be registered here as they are built in later phases, keeping `main.py`
+Future route modules (auth, pipelines, predictions, etc.) will be
+registered here as they are built in later phases, keeping `main.py`
 free of routing details.
+
+`health` stays unversioned at the root (`GET /health`), matching the
+Phase 1 convention used by monitoring tooling. Versioned domain routes —
+starting with `telemetry` in Phase 2 — are mounted under
+`settings.api_v1_prefix` (`/api/v1`).
 """
 
 from fastapi import APIRouter
 
 from app.api.health import router as health_router
+from app.api.telemetry import router as telemetry_router
+from app.core.config import get_settings
+
+settings = get_settings()
 
 api_router = APIRouter()
 api_router.include_router(health_router)
+api_router.include_router(telemetry_router, prefix=settings.api_v1_prefix)
