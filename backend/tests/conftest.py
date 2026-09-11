@@ -8,8 +8,10 @@ production `DATABASE_URL` / engine in `app.db.session` is untouched.
 """
 
 import os
+import sys
 import tempfile
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -21,6 +23,14 @@ from app.main import app
 
 # Import models so their tables are registered on Base.metadata.
 from app.models import telemetry  # noqa: F401
+
+# The top-level `ml/` package (dataset generation, training, inference)
+# lives at the repo root, one level above `backend/`, and isn't on
+# sys.path when tests run with `backend/` as the rootdir. Add it so
+# `tests/test_ml_pipeline.py` can `import ml....` directly.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 
 @pytest.fixture()

@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     # CORS
     cors_allow_origins: list[str] = ["http://localhost:5173"]
 
+    # ML (Phase 3). Empty string means auto-detect
+    # <repo_root>/ml/models/pipeline_failure_model.joblib — see
+    # app/ml/predictor.py. Override for deployments where ml/models/
+    # lives elsewhere (e.g. a mounted volume).
+    ml_model_path: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

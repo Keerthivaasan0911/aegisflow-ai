@@ -1,7 +1,8 @@
 """
-Reserved for future ML failure-prediction integration (Phase 4).
+ML failure-prediction integration (Phase 3).
 
-This package intentionally contains no logic yet. It exists so the import
-path `app.ml` is stable once model-serving code is introduced, without
-requiring changes to the API layer that will eventually call into it.
+Loads the trained RandomForest model artifact produced by
+`ml/training/train_model.py` and serves predictions to the API layer via
+`app.services.prediction_service`. Training happens entirely outside this
+package/process — see `predictor.py` for details.
 """

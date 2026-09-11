@@ -1,0 +1,38 @@
+{
+  "model_type": "RandomForestClassifier",
+  "sklearn_version": "1.9.0",
+  "feature_order": [
+    "cpu_usage",
+    "memory_usage",
+    "kafka_lag",
+    "retry_count",
+    "processing_time"
+  ],
+  "label_column": "failure",
+  "trained_at_utc": "2026-09-11T02:14:19.040384+00:00",
+  "dataset_path": "E:\\aegisflow-ai\\ml\\datasets\\pipeline_telemetry.csv",
+  "dataset_is_synthetic": true,
+  "random_seed": 42,
+  "risk_thresholds": {
+    "low_max": 0.3,
+    "high_min": 0.7
+  },
+  "metrics": {
+    "accuracy": 0.825,
+    "precision": 0.5670103092783505,
+    "recall": 0.6626506024096386,
+    "f1_score": 0.6111111111111112,
+    "confusion_matrix": [
+      [
+        275,
+        42
+      ],
+      [
+        28,
+        55
+      ]
+    ],
+    "n_train": 1600,
+    "n_test": 400
+  }
+}

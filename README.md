@@ -178,6 +178,156 @@ cd backend
 poetry run pytest
 ```
 
+## Telemetry (Phase 2)
+
+A **telemetry record** is a single point-in-time observation of a data
+pipeline's health, submitted by whatever is monitoring the pipeline
+(agent, scheduler hook, or manual test client for now — an actual Kafka
+consumer/collector is a later phase). These records are the raw signal
+that future phases (feature engineering, ML failure prediction, RAG-based
+root-cause analysis) will build on.
+
+### Telemetry fields
+
+| Field                      | Type     | Constraints                              |
+|-----------------------------|----------|-------------------------------------------|
+| `pipeline_id`                | string   | non-empty                                  |
+| `timestamp`                  | datetime | ISO 8601                                   |
+| `cpu_utilization`             | float    | 0–100                                      |
+| `memory_utilization`          | float    | 0–100                                      |
+| `kafka_lag`                   | integer  | ≥ 0                                        |
+| `retry_count`                 | integer  | ≥ 0                                        |
+| `processing_time_seconds`     | float    | ≥ 0                                        |
+| `task_failures`               | integer  | ≥ 0                                        |
+| `pipeline_status`             | string   | one of `running`, `warning`, `failed`, `completed` |
+
+### Telemetry API
+
+All telemetry endpoints are versioned under `/api/v1` (the existing
+`GET /health` endpoint remains unversioned at the root).
+
+| Method | Path                                  | Purpose                                              |
+|--------|----------------------------------------|-------------------------------------------------------|
+| POST   | `/api/v1/telemetry`                    | Ingest and store one telemetry observation             |
+| GET    | `/api/v1/telemetry/{pipeline_id}`      | Telemetry history for a pipeline (`limit`, `offset`)    |
+| GET    | `/api/v1/telemetry/{pipeline_id}/recent` | Most recent observations for a pipeline (`limit`)     |
+
+`GET` endpoints return an empty list (HTTP 200) rather than 404 when a
+pipeline has no telemetry — this phase has no separate pipeline registry,
+so "unknown pipeline" and "no telemetry yet" aren't distinguished.
+
+#### Example payload
+
+```json
+{
+  "pipeline_id": "orders_pipeline",
+  "timestamp": "2026-08-30T10:00:00Z",
+  "cpu_utilization": 85.5,
+  "memory_utilization": 78.2,
+  "kafka_lag": 1200,
+  "retry_count": 2,
+  "processing_time_seconds": 320.5,
+  "task_failures": 0,
+  "pipeline_status": "warning"
+}
+```
+
+```bash
+curl -X POST http://localhost:8000/api/v1/telemetry \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pipeline_id": "orders_pipeline",
+    "timestamp": "2026-08-30T10:00:00Z",
+    "cpu_utilization": 85.5,
+    "memory_utilization": 78.2,
+    "kafka_lag": 1200,
+    "retry_count": 2,
+    "processing_time_seconds": 320.5,
+    "task_failures": 0,
+    "pipeline_status": "warning"
+  }'
+
+curl http://localhost:8000/api/v1/telemetry/orders_pipeline
+curl http://localhost:8000/api/v1/telemetry/orders_pipeline/recent?limit=5
+```
+
+## Failure prediction (Phase 3)
+
+`POST /api/v1/predictions` runs the trained ML model
+(`RandomForestClassifier`, see [`ml/README.md`](ml/README.md)) against
+one telemetry observation and returns a failure prediction, probability,
+and risk level. **The model must be trained first** — see "Train the ML
+model" below — or this endpoint returns HTTP 503 (the app does not
+crash, and does not auto-train).
+
+⚠️ The model is trained on a **synthetic development dataset**
+(`ml/datasets/pipeline_telemetry.csv`, ~2000 rows, fixed seed = 42), not
+real production telemetry, and normal/failure cases deliberately overlap
+rather than being artificially perfectly separable. See
+[`ml/README.md`](ml/README.md) for details and limitations.
+
+### Request fields
+
+| Field              | Validation |
+|-----------------------|--------------|
+| `cpu_usage`             | 0–100        |
+| `memory_usage`          | 0–100        |
+| `kafka_lag`              | >= 0         |
+| `retry_count`            | >= 0         |
+| `processing_time`        | >= 0         |
+
+Invalid values return HTTP 422.
+
+### Example request / response
+
+```json
+{
+  "cpu_usage": 95,
+  "memory_usage": 91,
+  "kafka_lag": 4200,
+  "retry_count": 4,
+  "processing_time": 800
+}
+```
+
+```json
+{
+  "failure_prediction": true,
+  "failure_probability": 0.74,
+  "risk_level": "HIGH"
+}
+```
+
+The probability is whatever the trained model actually produces for that
+input — it will vary slightly by training run/library version, not a
+fixed/hard-coded number. Risk levels (`LOW` / `MEDIUM` / `HIGH`) come
+from fixed, documented probability thresholds — see `ml/README.md` for
+the exact bands.
+
+```bash
+curl -X POST http://localhost:8000/api/v1/predictions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cpu_usage": 95,
+    "memory_usage": 91,
+    "kafka_lag": 4200,
+    "retry_count": 4,
+    "processing_time": 800
+  }'
+```
+
+### Train the ML model
+
+```bash
+cd backend
+poetry run python -m ml.training.generate_dataset
+poetry run python -m ml.training.train_model
+```
+
+This writes `ml/datasets/pipeline_telemetry.csv` and
+`ml/models/pipeline_failure_model.joblib` + `ml/models/model_metadata.json`
+(generated artifacts — regenerate locally if missing).
+
 ## Development rules for this project
 
 - Clean architecture: business logic lives in `services/`, not in route handlers.
@@ -190,16 +340,19 @@ poetry run pytest
 
 ## Roadmap
 
-- **Phase 1 (this repo state):** Project foundation, FastAPI skeleton, health
-  check, Docker Compose for PostgreSQL, base documentation.
-- **Phase 2:** Database models, Alembic migrations, authentication (JWT +
-  RBAC), core CRUD APIs for pipelines/telemetry.
-- **Phase 3:** Data ingestion + preprocessing + feature engineering.
-- **Phase 4:** ML failure-prediction models.
-- **Phase 5:** RAG knowledge retrieval pipeline.
-- **Phase 6:** Qwen 3 LLM integration for root-cause analysis and
-  recommendations.
-- **Phase 7:** Frontend dashboard.
+- **Phase 1:** Project foundation, FastAPI skeleton, health check, Docker
+  Compose for PostgreSQL, base documentation.
+- **Phase 2:** Telemetry data model, telemetry ingestion
+  and retrieval API (`/api/v1/telemetry`), dev-time table creation. Alembic
+  migrations and authentication (JWT + RBAC) are not yet implemented.
+- **Phase 3 (this repo state):** ML failure-prediction baseline
+  (`RandomForestClassifier`) trained on a documented synthetic dataset,
+  served via `POST /api/v1/predictions`. See
+  [`ml/README.md`](ml/README.md) and
+  [`docs/architecture/PHASE3_ML_ARCHITECTURE.md`](docs/architecture/PHASE3_ML_ARCHITECTURE.md).
+- **Phase 4:** RAG knowledge retrieval + Qwen 3 LLM integration for
+  root-cause analysis and recommendations.
+- **Phase 5:** Frontend dashboard.
 
 ## License
 
