@@ -43,6 +43,23 @@ class Settings(BaseSettings):
     # lives elsewhere (e.g. a mounted volume).
     ml_model_path: str = ""
 
+    # RAG (Phase 4). Empty string means auto-detect relative to repo
+    # root — see app/rag/retriever.py.
+    rag_documents_path: str = ""
+    rag_index_path: str = ""
+    # "tfidf" (default, local/offline) or
+    # "sentence-transformers:<model-name>" — see rag/embeddings/.
+    embedding_model: str = "tfidf"
+
+    # LLM / OpenAI-compatible provider (Phase 4). "mock" (default) uses a deterministic,,
+    # rule-based fallback that needs no running server — safe for tests
+    # and fresh checkouts. Set to "openai_compatible" once a local OpenAI-compatible
+    # server (e.g. vLLM) is actually running at openai_compatible_base_url.
+    llm_provider: str = "mock"
+    openai_compatible_base_url: str = "http://localhost:8001/v1"
+    openai_compatible_model: str = "inferenceport-ai/Phi-4-mini-instruct-Q4_K_M-GGUF:Q4_K_M"
+    llm_timeout: float = 30.0
+
 
 @lru_cache
 def get_settings() -> Settings:

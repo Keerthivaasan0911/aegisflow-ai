@@ -328,6 +328,37 @@ This writes `ml/datasets/pipeline_telemetry.csv` and
 `ml/models/pipeline_failure_model.joblib` + `ml/models/model_metadata.json`
 (generated artifacts — regenerate locally if missing).
 
+## Root-cause analysis (Phase 4)
+
+`POST /api/v1/root-cause-analysis` takes the same telemetry as
+`/api/v1/predictions`, reuses that same ML prediction internally
+(never recomputed by an LLM), retrieves relevant troubleshooting
+knowledge from a small local knowledge base (`rag/documents/`), and
+returns a structured root cause, explanation, evidence, and recommended
+actions.
+
+By default this runs entirely locally with **no LLM server required** —
+`LLM_PROVIDER=mock` (the default) uses a deterministic, rule-based
+fallback. To use real Qwen 3, run a local OpenAI-compatible server (e.g.
+vLLM) and set `LLM_PROVIDER=openai_compatible` plus `openai_compatible_base_url`/`openai_compatible_model` in
+your `.env`.
+
+```bash
+curl -X POST http://localhost:8000/api/v1/root-cause-analysis \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cpu_usage": 92,
+    "memory_usage": 88,
+    "kafka_lag": 7500,
+    "retry_count": 8,
+    "processing_time": 420
+  }'
+```
+
+See [`docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md)
+and [`rag/README.md`](rag/README.md) for the full design, configuration
+options, and limitations.
+
 ## Development rules for this project
 
 - Clean architecture: business logic lives in `services/`, not in route handlers.
@@ -345,13 +376,16 @@ This writes `ml/datasets/pipeline_telemetry.csv` and
 - **Phase 2:** Telemetry data model, telemetry ingestion
   and retrieval API (`/api/v1/telemetry`), dev-time table creation. Alembic
   migrations and authentication (JWT + RBAC) are not yet implemented.
-- **Phase 3 (this repo state):** ML failure-prediction baseline
+- **Phase 3:** ML failure-prediction baseline
   (`RandomForestClassifier`) trained on a documented synthetic dataset,
   served via `POST /api/v1/predictions`. See
   [`ml/README.md`](ml/README.md) and
   [`docs/architecture/PHASE3_ML_ARCHITECTURE.md`](docs/architecture/PHASE3_ML_ARCHITECTURE.md).
-- **Phase 4:** RAG knowledge retrieval + Qwen 3 LLM integration for
-  root-cause analysis and recommendations.
+- **Phase 4 (this repo state):** RAG knowledge retrieval + Qwen 3 (or a
+  local mock, by default) root-cause analysis, served via
+  `POST /api/v1/root-cause-analysis`. See
+  [`rag/README.md`](rag/README.md) and
+  [`docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md).
 - **Phase 5:** Frontend dashboard.
 
 ## License

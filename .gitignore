@@ -43,8 +43,11 @@ ml/datasets/*
 mlruns/
 
 # --- RAG artifacts ---
-rag/documents/*
-!rag/documents/.gitkeep
+# Sample knowledge-base documents are source material (hand-written, not
+# generated) and are tracked. Only the built/persisted vector index is a
+# generated artifact.
+rag/index/*
+!rag/index/.gitkeep
 *.index
 *.faiss
 
