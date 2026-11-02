@@ -54,7 +54,7 @@ GET /health  →  app/api/health.py  →  app/services/health_service.py
 | ML Failure Prediction                         | Not implemented                                                        | `ml/` (training), `app/ml/` (serving) |
 | Failure Probability / Risk Score              | Not implemented                                                        | `app/schemas/`, `app/services/` |
 | RAG Knowledge Retrieval                       | Not implemented                                                        | `rag/` (pipeline), `app/rag/` (serving) |
-| Qwen 3 LLM                                    | Not implemented                                                        | `app/services/` (LLM client), likely a vLLM deployment under `infrastructure/` |
+| LLM Integration                                    | Not implemented                                                        | `app/services/` (LLM client), likely a vLLM deployment under `infrastructure/` |
 | Root-Cause Analysis / Recommended Action      | Not implemented                                                        | `app/services/`, `app/schemas/` |
 | Dashboard / REST API                          | REST API skeleton exists (`GET /health`); dashboard not started | `app/api/` (API), `frontend/` (dashboard) |
 

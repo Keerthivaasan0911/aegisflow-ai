@@ -3,13 +3,17 @@
 `TelemetryCreate` is the request contract for ingesting one observation.
 `TelemetryResponse` is the response contract returned to clients — it is
 built from the SQLAlchemy model via `from_attributes`, so route handlers
-never leak ORM objects directly.
+never leak ORM objects directly. Since Phase 6.2 it also carries the
+observation's automatic failure prediction, or null when none was stored.
 """
 
 from datetime import datetime
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.schemas.prediction import PredictionResponse
 
 
 class PipelineStatus(str, Enum):
@@ -82,3 +86,19 @@ class TelemetryResponse(BaseModel):
     task_failures: int
     pipeline_status: str
     created_at: datetime
+    # Added in Phase 6.2, after every existing field. The existing
+    # PredictionResponse shape, or None when the observation has no stored
+    # prediction (model unavailable, or ingested before Phase 6.2).
+    prediction: PredictionResponse | None = None
+
+    @field_validator("prediction", mode="before")
+    @classmethod
+    def prediction_from_stored_row(cls, value: Any) -> Any:
+        """Accept the stored TelemetryPrediction row as well as plain data.
+
+        PredictionResponse does not enable from_attributes itself (it is
+        normally built from a dict), so the ORM row is converted explicitly.
+        """
+        if value is None or isinstance(value, (dict, PredictionResponse)):
+            return value
+        return PredictionResponse.model_validate(value, from_attributes=True)

@@ -7,6 +7,8 @@ default mock LLM provider (no network/OpenAI-compatible server required) via the
 
 from __future__ import annotations
 
+import inspect
+
 from fastapi.testclient import TestClient
 
 HIGH_RISK_TELEMETRY = {
@@ -171,3 +173,52 @@ def test_telemetry_still_works_alongside_root_cause_analysis(client: TestClient)
         },
     )
     assert response.status_code == 201
+
+
+# ---------------------------------------------------------------------------
+# Phase 6.6: execution mode
+# ---------------------------------------------------------------------------
+
+
+def test_manual_rca_handler_is_synchronous() -> None:
+    """The analysis blocks (prediction, RAG, then the LLM, up to the LLM
+    timeout). As a plain `def`, FastAPI runs the handler in its thread pool;
+    as an `async def` it would run on, and block, the event loop that serves
+    every other request."""
+    from app.api.root_cause import create_root_cause_analysis
+
+    assert not inspect.iscoroutinefunction(create_root_cause_analysis)
+
+
+def test_registered_manual_rca_route_is_synchronous_and_otherwise_unchanged() -> None:
+    """The route FastAPI actually serves: same path, method, schemas, status
+    and dependencies, with the synchronous handler."""
+    from fastapi.routing import APIRoute
+
+    from app.api.root_cause import create_root_cause_analysis
+    from app.llm.factory import get_llm_service
+    from app.main import app
+    from app.ml.predictor import get_predictor
+    from app.rag.retriever import get_retriever
+    from app.schemas.root_cause import RootCauseAnalysisRequest, RootCauseAnalysisResponse
+
+    routes = [
+        route
+        for route in app.routes
+        if isinstance(route, APIRoute) and route.path == "/api/v1/root-cause-analysis"
+    ]
+    assert len(routes) == 1
+    route = routes[0]
+
+    assert route.endpoint is create_root_cause_analysis
+    assert not inspect.iscoroutinefunction(route.endpoint)
+    assert route.methods == {"POST"}
+    assert route.response_model is RootCauseAnalysisResponse
+    assert route.status_code is None  # FastAPI's default: 200
+
+    parameters = inspect.signature(route.endpoint).parameters
+    assert list(parameters) == ["analysis_in", "predictor", "retriever", "llm_service"]
+    assert parameters["analysis_in"].annotation is RootCauseAnalysisRequest
+    assert parameters["predictor"].default.dependency is get_predictor
+    assert parameters["retriever"].default.dependency is get_retriever
+    assert parameters["llm_service"].default.dependency is get_llm_service

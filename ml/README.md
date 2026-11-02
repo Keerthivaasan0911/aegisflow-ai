@@ -19,7 +19,7 @@ Telemetry → Preprocessing / Feature preparation → ML model
   → Failure prediction → Failure probability → Risk level → Prediction API
 ```
 
-Phase 4 (RAG + Qwen 3 root-cause analysis) and Phase 5 (frontend
+Phase 4 (RAG + LLM root-cause analysis) and Phase 5 (frontend
 dashboard) are **not** implemented here — Phase 3 only produces the
 prediction signal they will consume.
 

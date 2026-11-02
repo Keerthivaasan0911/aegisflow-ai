@@ -9,6 +9,8 @@ endpoint itself doesn't touch the database, but reuses the same app
 instance as the telemetry tests.
 """
 
+from urllib import response
+
 from fastapi.testclient import TestClient
 
 NORMAL_TELEMETRY = {
@@ -102,8 +104,11 @@ def test_prediction_returns_503_when_model_unavailable(client: TestClient) -> No
 def test_health_still_works_alongside_predictions(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "service": "aegisflow-backend"}
-
+    assert response.json() == {
+        "status": "healthy",
+        "service": "aegisflow-backend",
+        "database": "ok",
+    }
 
 def test_telemetry_create_still_works_alongside_predictions(client: TestClient) -> None:
     payload = {

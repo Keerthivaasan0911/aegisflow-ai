@@ -1,0 +1,2135 @@
+/* ==================================================================
+   AegisFlow AI — design tokens and global styles
+
+   The product watches data pipelines and warns before they fail, so the
+   interface is built as a calm instrument panel rather than an alarm
+   board: quiet slate ground, navy ink, hairline rules, and saturation
+   reserved almost entirely for the LOW / MEDIUM / HIGH risk scale, which
+   is the one thing on screen that carries real meaning.
+
+   IBM Plex Sans carries the interface; IBM Plex Mono is used only where
+   the content is genuinely numeric or an identifier, so figures line up
+   in columns.
+   ================================================================== */
+
+:root {
+  /* Ground and surface */
+  --ground: #e9edf1;
+  --surface: #ffffff;
+  --surface-sunken: #f2f5f8;
+
+  /* Ink */
+  --ink: #10202f;
+  --ink-soft: #4c637c;
+  --ink-faint: #7b8ea3;
+
+  /* Structure */
+  --line: #cbd5df;
+  --line-strong: #adbccc;
+
+  /* Interaction */
+  --signal: #1b5a9c;
+  --signal-tint: #e3ecf6;
+
+  /* Risk scale — the product's own semantics */
+  --risk-low: #1c6b57;
+  --risk-medium: #97620f;
+  --risk-high: #97303a;
+  --risk-unknown: #7b8ea3;
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', 'Consolas',
+    monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 3px;
+  --rail-width: 13.5rem;
+  --header-height: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0d1722;
+    --surface: #14202e;
+    --surface-sunken: #101a26;
+
+    --ink: #e4ebf2;
+    --ink-soft: #9db0c4;
+    --ink-faint: #6f849a;
+
+    --line: #26374a;
+    --line-strong: #374c62;
+
+    --signal: #6aa6e0;
+    --signal-tint: #17293c;
+
+    --risk-low: #56b099;
+    --risk-medium: #d9a441;
+    --risk-high: #e0737e;
+    --risk-unknown: #6f849a;
+  }
+}
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--signal);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Shell ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) 1fr;
+  grid-template-rows: var(--header-height) 1fr;
+  grid-template-areas:
+    'brand header'
+    'rail  main';
+  min-height: 100%;
+}
+
+.shell__brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  background-color: var(--surface);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.shell__header {
+  grid-area: header;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.shell__rail {
+  grid-area: rail;
+  background-color: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: var(--space-5) var(--space-3);
+}
+
+.shell__main {
+  grid-area: main;
+  padding: var(--space-6);
+  overflow-y: auto;
+}
+
+@media (max-width: 52rem) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'brand'
+      'header'
+      'rail'
+      'main';
+  }
+
+  .shell__brand,
+  .shell__rail {
+    border-right: none;
+  }
+
+  .shell__rail {
+    border-bottom: 1px solid var(--line);
+    padding: var(--space-3);
+  }
+
+  .shell__main {
+    padding: var(--space-4);
+  }
+}
+
+/* ---------- Brand ---------- */
+
+.brand__mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  color: var(--signal);
+}
+
+.brand__name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+}
+
+.header__target {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 52rem) {
+  .header {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* ---------- Navigation rail ---------- */
+
+.nav__group + .nav__group {
+  margin-top: var(--space-5);
+}
+
+.nav__heading {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-faint);
+  padding: 0 var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.nav__link {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  border-left: 2px solid transparent;
+}
+
+.nav__link:hover {
+  background-color: var(--surface-sunken);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav__link--active {
+  background-color: var(--signal-tint);
+  border-left-color: var(--signal);
+  color: var(--signal);
+  font-weight: 500;
+}
+
+.nav__link--pending {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.nav__link--pending:hover {
+  background-color: transparent;
+  color: var(--ink-faint);
+}
+
+.nav__note {
+  padding: var(--space-2) var(--space-3) 0;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  line-height: 1.45;
+}
+
+/* ---------- Connection indicator ---------- */
+
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.conn__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: none;
+  background-color: var(--risk-unknown);
+}
+
+.conn__dot--online {
+  background-color: var(--risk-low);
+}
+
+.conn__dot--offline {
+  background-color: var(--risk-high);
+}
+
+/* Backend answering, database unreachable (Phase 6.6). */
+.conn__dot--degraded {
+  background-color: var(--risk-medium);
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  max-width: 62rem;
+}
+
+.page__title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page__lede {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+
+.page__section {
+  margin-top: var(--space-6);
+}
+
+.page__section-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- Status panel (the page's one loud element) ---------- */
+
+.status {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--risk-unknown);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.status--online {
+  border-left-color: var(--risk-low);
+}
+
+.status--offline {
+  border-left-color: var(--risk-high);
+}
+
+.status__headline {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.status__detail {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.status__meta {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.status__meta-key {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.status__meta-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.status__actions {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.status__hint {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+/* ---------- Button ---------- */
+
+.button {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--surface-sunken);
+  border-color: var(--ink-faint);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Endpoint table ---------- */
+
+.endpoints {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.endpoints th,
+.endpoints td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.endpoints tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.endpoints th {
+  font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  background-color: var(--surface-sunken);
+}
+
+.endpoints__method,
+.endpoints__path {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.endpoints__method {
+  color: var(--ink-soft);
+}
+
+.endpoints__wrap {
+  overflow-x: auto;
+}
+
+/* ---------- Upcoming work ---------- */
+
+.upcoming {
+  border-top: 1px solid var(--line);
+}
+
+.upcoming__item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.upcoming__step {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  flex: none;
+  padding-top: 0.15rem;
+}
+
+.upcoming__label {
+  font-weight: 500;
+}
+
+.upcoming__desc {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  max-width: 54ch;
+}
+
+/* ==================================================================
+   Telemetry — Phase 5 Step 2
+
+   Reuses the Step 1 tokens throughout. Saturation stays reserved for
+   meaning: pipeline status and threshold breaches, nothing else.
+   ================================================================== */
+
+/* ---------- Section heading with trailing meta ---------- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.section-head .page__section-title {
+  margin-bottom: 0;
+}
+
+.section-head__meta {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Query controls ---------- */
+
+.query {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.query__row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.query__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.query__field--grow {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.query__field--narrow {
+  width: 6.5rem;
+}
+
+.query__label {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.query__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.query__hint {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.query__error {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--risk-high);
+}
+
+.input {
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+.input:focus {
+  border-color: var(--signal);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--risk-high);
+}
+
+/* ---------- Segmented toggle ---------- */
+
+.toggle {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.toggle__option {
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--surface);
+  color: var(--ink-soft);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle__option + .toggle__option {
+  border-left: 1px solid var(--line-strong);
+}
+
+.toggle__option:hover {
+  background-color: var(--surface-sunken);
+}
+
+.toggle__option--on {
+  background-color: var(--signal-tint);
+  color: var(--signal);
+  font-weight: 500;
+}
+
+/* ---------- Primary button variant ---------- */
+
+.button--primary {
+  background-color: var(--signal);
+  border-color: var(--signal);
+  color: #ffffff;
+}
+
+.button--primary:hover:not(:disabled) {
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* ---------- Status pill ---------- */
+
+.pill {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0.1rem var(--space-2);
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  color: var(--risk-unknown);
+}
+
+.pill--running {
+  color: var(--signal);
+}
+
+.pill--completed {
+  color: var(--risk-low);
+}
+
+.pill--warning {
+  color: var(--risk-medium);
+}
+
+.pill--failed {
+  color: var(--risk-high);
+}
+
+/* ---------- Non-data states ---------- */
+
+.state {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.state--error {
+  border-left-color: var(--risk-high);
+}
+
+.state__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.state__body {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.state__body p + p {
+  margin-top: var(--space-2);
+}
+
+.state__action {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Latest-observation summary ---------- */
+
+.summary {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.summary__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.summary__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.summary__sub {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+.summary__grid {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+/* ---------- Metric ---------- */
+
+.metric__label {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.metric__value {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric__caption {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.metric--elevated .metric__value {
+  color: var(--risk-medium);
+}
+
+.metric--critical .metric__value {
+  color: var(--risk-high);
+}
+
+/* ---------- Data table ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.data-table__caption {
+  text-align: left;
+  padding: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  background-color: var(--surface-sunken);
+  position: sticky;
+  top: 0;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--surface-sunken);
+}
+
+.data-table__num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* ---------- Pager ---------- */
+
+.pager {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.pager__position {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 40rem) {
+  .query__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .query__field--narrow {
+    width: 100%;
+  }
+}
+
+/* ==================================================================
+   Failure risk — Phase 5 Step 3
+
+   The risk scale has been reserved since Step 1 for exactly this: the
+   model's answer is the one place on this page that gets saturated
+   colour. The form stays quiet so the result reads first.
+   ================================================================== */
+
+:root {
+  --text-display: 2.75rem;
+}
+
+/* ---------- Screen-reader-only text ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Two-column layout: readings left, answer right ---------- */
+
+.risk-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* A grid item defaults to min-width: auto, so an unbroken string such as the
+   model path in the backend's 503 message would push past the column. */
+.risk-layout__result {
+  min-width: 0;
+}
+
+.risk-layout__result .state__body {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 64rem) {
+  .risk-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Form ---------- */
+
+.predict-form {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.predict-form__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.predict-form__desc {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+.predict-form__fields {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.predict-form__summary {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--risk-high);
+}
+
+.predict-form__actions {
+  margin-top: var(--space-5);
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.field__hint {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.field__error {
+  font-size: var(--text-xs);
+  color: var(--risk-high);
+}
+
+.field .input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Result panel ---------- */
+
+.risk-result {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--risk-unknown);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.risk-result--low {
+  border-left-color: var(--risk-low);
+}
+
+.risk-result--medium {
+  border-left-color: var(--risk-medium);
+}
+
+.risk-result--high {
+  border-left-color: var(--risk-high);
+}
+
+.risk-result__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.risk-result__label {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.risk-result__probability {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--risk-unknown);
+}
+
+.risk-result--low .risk-result__probability {
+  color: var(--risk-low);
+}
+
+.risk-result--medium .risk-result__probability {
+  color: var(--risk-medium);
+}
+
+.risk-result--high .risk-result__probability {
+  color: var(--risk-high);
+}
+
+.risk-result__level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+@media (max-width: 40rem) {
+  .risk-result__level {
+    align-items: flex-start;
+  }
+}
+
+/* Probability as a filled track. Width is the model's value, nothing more:
+   no threshold markers, which would restate backend logic in the browser. */
+.meter {
+  margin-top: var(--space-4);
+  height: 0.5rem;
+  background-color: var(--surface-sunken);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter__fill {
+  height: 100%;
+  background-color: var(--risk-unknown);
+}
+
+.risk-result--low .meter__fill {
+  background-color: var(--risk-low);
+}
+
+.risk-result--medium .meter__fill {
+  background-color: var(--risk-medium);
+}
+
+.risk-result--high .meter__fill {
+  background-color: var(--risk-high);
+}
+
+.risk-result__facts {
+  margin: var(--space-4) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.risk-result__fact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.risk-result__fact dt {
+  width: 9rem;
+  flex: none;
+  color: var(--ink-faint);
+}
+
+.risk-result__fact dd {
+  margin: 0;
+}
+
+.risk-result__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.risk-result__stale {
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--signal-tint);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.risk-result__section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.risk-result__subhead {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.reading-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.risk-result__provenance {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+/* ---------- Risk badge ---------- */
+
+.risk-badge {
+  display: inline-block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.2rem var(--space-3);
+  border-radius: var(--radius);
+  color: var(--surface);
+}
+
+/* Outlined, not filled: --risk-unknown under light text misses 4.5:1. */
+.risk-badge--unknown {
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.risk-badge--low {
+  background-color: var(--risk-low);
+}
+
+.risk-badge--medium {
+  background-color: var(--risk-medium);
+}
+
+.risk-badge--high {
+  background-color: var(--risk-high);
+}
+
+/* ---------- Predicted outcome ---------- */
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.verdict__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.verdict--failure {
+  color: var(--risk-high);
+}
+
+.verdict--failure .verdict__dot {
+  background-color: var(--risk-high);
+}
+
+.verdict--normal {
+  color: var(--risk-low);
+}
+
+.verdict--normal .verdict__dot {
+  background-color: var(--risk-low);
+}
+
+/* ==================================================================
+   Root cause — Phase 5 Step 4
+
+   The page reuses the Step 3 layout, form, and prediction panel. The new
+   analysis panel stays neutral: the risk colours keep meaning only "risk",
+   and model-generated text gets room and plain typography rather than
+   decoration. Informative text uses --ink-soft or --ink, not --ink-faint,
+   which falls below 4.5:1 at small sizes.
+   ================================================================== */
+
+/* ---------- Result column ---------- */
+
+.rca-stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.result-stale {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--signal-tint);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+/* ---------- Waiting state ---------- */
+
+.elapsed {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.elapsed__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---------- Analysis panel ---------- */
+
+.analysis {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.analysis__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.analysis__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.provider-tag {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius);
+  color: var(--signal);
+  box-shadow: inset 0 0 0 1px currentColor;
+  white-space: nowrap;
+}
+
+.provider-tag--mock {
+  color: var(--ink-soft);
+}
+
+.analysis__notice {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  background-color: var(--signal-tint);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.analysis__section {
+  margin-top: var(--space-4);
+}
+
+.analysis__section + .analysis__section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.analysis__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+/* Model output is shown as written: keep its line breaks, wrap long tokens. */
+.analysis__root-cause,
+.analysis__text,
+.analysis__evidence li,
+.analysis__actions li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.analysis__root-cause {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 62ch;
+}
+
+.analysis__text {
+  color: var(--ink);
+  max-width: 68ch;
+}
+
+.analysis__evidence,
+.analysis__actions {
+  padding-left: var(--space-5);
+  max-width: 68ch;
+}
+
+.analysis__evidence {
+  list-style: disc;
+}
+
+.analysis__actions {
+  list-style: decimal;
+}
+
+.analysis__evidence li + li,
+.analysis__actions li + li {
+  margin-top: var(--space-2);
+}
+
+.analysis__evidence li::marker,
+.analysis__actions li::marker {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+.analysis__empty {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.analysis__source {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.analysis__provenance {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.analysis__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.analysis__meta dt {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.analysis__meta dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.analysis__attribution {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* ==================================================================
+   Live dashboard — Phase 6.4
+
+   The Overview page watches one pipeline. It reuses the telemetry
+   summary, the failure-risk result styling, and the root-cause panel; the
+   rules below only lay them out and style the live controls. Risk colours
+   still mean only "risk" (and, as before, connection state).
+   ================================================================== */
+
+.page--wide {
+  max-width: 80rem;
+}
+
+/* ---------- Selector bar ---------- */
+
+.monitor-bar {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-5);
+}
+
+.monitor-bar__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.monitor-bar__input-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.monitor-bar__input-row .input {
+  font-family: var(--font-mono);
+}
+
+.monitor-bar__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.monitor-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex: 2 1 18rem;
+  min-width: 0;
+  padding-bottom: var(--space-1);
+}
+
+.monitor-status__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  flex: none;
+  background-color: var(--risk-unknown);
+}
+
+.monitor-status--live .monitor-status__dot {
+  background-color: var(--risk-low);
+}
+
+.monitor-status--stale .monitor-status__dot {
+  background-color: var(--risk-medium);
+}
+
+.monitor-status__dot--busy {
+  box-shadow: 0 0 0 3px var(--signal-tint);
+}
+
+.monitor-status__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.monitor-status__detail {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Layout ---------- */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 68rem) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Stored prediction ---------- */
+
+.stored-prediction__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.stored-prediction__sub {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.stored-prediction__empty {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+/* ---------- Latest analysis ---------- */
+
+.latest-analysis {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Space only when a status message precedes an earlier observation's analysis. */
+.state + .latest-analysis {
+  margin-top: var(--space-4);
+}
+
+.analysis-context {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background-color: var(--surface-sunken);
+  border-left: 3px solid var(--line-strong);
+}
+
+.analysis-context--latest {
+  background-color: var(--signal-tint);
+  border-left-color: var(--signal);
+}
+
+/* ---------- Telemetry summary: reading guide ---------- */
+
+.summary__guide {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* ---------- Risk in tables ---------- */
+
+.data-table .risk-badge {
+  font-size: var(--text-xs);
+  padding: 0.05rem var(--space-2);
+}
+
+/* ---------- Footnote ---------- */
+
+.monitor-note {
+  margin-top: var(--space-6);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ==================================================================
+   Alerts — Phase 6.5
+
+   Heads the Overview page. An open alert is a HIGH-risk condition, so it
+   carries the high-risk colour; an acknowledged one is neutral. The
+   watched pipeline is marked with the signal accent, as elsewhere.
+   ================================================================== */
+
+.alerts__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.alerts__title {
+  margin-bottom: 0;
+}
+
+.alerts__status {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.alerts__status--stale::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background-color: var(--risk-medium);
+}
+
+.alerts__action-error {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--risk-high);
+  background-color: var(--surface-sunken);
+  font-size: var(--text-sm);
+}
+
+.alerts__empty {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.alert-item {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--risk-high);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.alert-item--watched {
+  box-shadow: 0 0 0 2px var(--signal);
+}
+
+@media (max-width: 64rem) {
+  .alert-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.alert-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.alert-item__pipeline {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--signal);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.alert-item__pipeline:hover {
+  color: var(--ink);
+}
+
+.alert-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.alert-status--open {
+  border-color: var(--risk-high);
+}
+
+.alert-item__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.alert-item__facts dt {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.alert-item__facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-item__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.alerts__resolved {
+  margin-top: var(--space-5);
+}
+
+.alerts__subtitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+.alerts__pipeline-cell {
+  font-family: var(--font-mono);
+}
+
+/* ==================================================================
+   Copilot — Phase 7
+
+   Conversation on the left, the selected answer's evidence on the right.
+   High-impact actions and answer checks use the risk colours; citations
+   use the signal accent. Every state is also labelled in text.
+   ================================================================== */
+
+.copilot-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 32rem;
+  margin-bottom: var(--space-5);
+}
+
+.copilot-pipeline__note,
+.copilot-input__count,
+.copilot-actions__note,
+.copilot-risk__source,
+.evidence-card__time {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.copilot-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 68rem) {
+  .copilot-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Conversation ---------- */
+
+.copilot-conversation {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.copilot-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.copilot-starters__item {
+  text-align: left;
+}
+
+.copilot-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.copilot-message {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.copilot-message__question {
+  justify-self: end;
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background-color: var(--signal-tint);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.copilot-answer {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.copilot-answer--selected {
+  box-shadow: 0 0 0 2px var(--signal);
+}
+
+.copilot-answer__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copilot-answer__citations,
+.copilot-action__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.copilot-answer__label {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.copilot-answer__show {
+  justify-self: start;
+}
+
+.source-badge,
+.impact-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.source-badge--evidence {
+  border-color: var(--risk-medium);
+}
+
+.impact-badge--high {
+  border-color: var(--risk-high);
+}
+
+.citation {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 0.05rem var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background-color: var(--surface-sunken);
+  color: var(--signal);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.citation:hover {
+  border-color: var(--signal);
+}
+
+.copilot-notes {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background-color: var(--surface-sunken);
+  border-left: 3px solid var(--line-strong);
+  font-size: var(--text-sm);
+}
+
+.copilot-notes--limits {
+  border-left-color: var(--risk-medium);
+}
+
+.copilot-notes--warnings {
+  border-left-color: var(--risk-high);
+}
+
+.copilot-notes__title {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.copilot-notes ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* ---------- Suggested actions ---------- */
+
+.copilot-actions__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.copilot-actions__list {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.copilot-action__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.copilot-action__why {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  margin: var(--space-1) 0;
+}
+
+.copilot-action__copy {
+  margin-left: auto;
+}
+
+/* ---------- Question box ---------- */
+
+.copilot-input {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.copilot-input__box {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+
+.copilot-input__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.copilot-input__count {
+  margin-right: auto;
+}
+
+/* ---------- Evidence ---------- */
+
+.copilot-evidence {
+  display: grid;
+  gap: var(--space-4);
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+
+.copilot-evidence__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.copilot-risk {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.copilot-risk__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.copilot-risk__probability {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.copilot-risk__trend {
+  font-size: var(--text-sm);
+}
+
+.copilot-evidence__subtitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+.copilot-evidence__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.evidence-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.evidence-card--highlighted {
+  box-shadow: 0 0 0 2px var(--signal);
+}
+
+.evidence-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.evidence-card__id {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.evidence-card__cited {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--signal);
+}
+
+.evidence-card__title {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.evidence-card__summary {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.evidence-card__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+}
+
+.evidence-card__facts div {
+  display: contents;
+}
+
+.evidence-card__facts dt {
+  color: var(--ink-soft);
+}
+
+.evidence-card__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.latest-analysis__copilot {
+  font-size: var(--text-sm);
+}

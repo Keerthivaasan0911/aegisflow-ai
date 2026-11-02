@@ -10,6 +10,8 @@ from the ML model, never from the LLM or the caller.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.prediction import PredictionRequest, PredictionResponse
@@ -93,6 +95,44 @@ class RootCauseAnalysisResponse(BaseModel):
                 ],
                 "prompt_version": "root_cause_v1",
                 "llm_provider": "mock",
+            }
+        }
+    )
+
+
+class AutomaticRootCauseAnalysisResponse(RootCauseAnalysisResponse):
+    """A stored automatic root-cause analysis (Phase 6.3).
+
+    The same fields as the manual endpoint's response, so both read alike,
+    plus which observation the analysis explains. `prediction` is the
+    prediction stored for that observation at ingestion — the one that was
+    explained — not a newly computed one.
+    """
+
+    telemetry_id: int = Field(..., description="The telemetry record this analysis explains.")
+    pipeline_id: str
+    observed_at: datetime = Field(..., description="Timestamp of the explained observation.")
+    created_at: datetime = Field(..., description="When the analysis was stored.")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "prediction": {
+                    "failure_prediction": True,
+                    "failure_probability": 0.8434,
+                    "risk_level": "HIGH",
+                },
+                "root_cause": "Likely driven by Kafka consumer lag.",
+                "explanation": "Kafka consumer lag is the most significant deviation from normal.",
+                "evidence": ["Observed kafka lag = 7500"],
+                "recommended_actions": ["Check consumer group health and rebalance frequency."],
+                "retrieved_sources": [{"source": "kafka_consumer_lag.md", "score": 0.41}],
+                "prompt_version": "root_cause_v1",
+                "llm_provider": "openai_compatible",
+                "telemetry_id": 42,
+                "pipeline_id": "orders_pipeline",
+                "observed_at": "2026-10-07T09:00:00Z",
+                "created_at": "2026-10-07T09:00:03Z",
             }
         }
     )

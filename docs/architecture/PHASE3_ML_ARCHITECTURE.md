@@ -5,7 +5,7 @@
 Phase 3 adds the ML failure-prediction layer on top of Phase 2's
 telemetry storage. Given one telemetry observation, it produces a
 failure prediction, probability, and risk level. It stops there —
-explaining *why* (Phase 4: RAG + Qwen 3 root-cause analysis) and
+explaining *why* (Phase 4: RAG + LLM root-cause analysis) and
 visualizing it (Phase 5: frontend dashboard) are explicitly out of
 scope for this phase.
 
@@ -39,7 +39,7 @@ Risk Level (LOW / MEDIUM / HIGH — fixed, documented thresholds)
 Prediction API — POST /api/v1/predictions
         │
         ▼
-Future: RAG knowledge retrieval + Qwen 3 root-cause analysis (Phase 4)
+Future: RAG knowledge retrieval + LLM root-cause analysis (Phase 4)
 ```
 
 ## Telemetry features
@@ -194,7 +194,7 @@ endpoints still work unchanged.
 
 Per the project's phased approach, this phase does **not** implement:
 
-- RAG knowledge retrieval or Qwen 3 LLM integration.
+- RAG knowledge retrieval or LLM integration.
 - Root-cause explanation beyond a probability/risk level.
 - Frontend dashboard or alerting.
 - A real Kafka telemetry collector — the model is trained on a
@@ -204,7 +204,7 @@ Per the project's phased approach, this phase does **not** implement:
 
 ## How Phase 3 connects to Phase 4
 
-Phase 4 (RAG + Qwen 3) is expected to consume this phase's output —
+Phase 4 (RAG + LLM) is expected to consume this phase's output —
 the failure probability, risk level, and (via the Random Forest's
 feature importances) which telemetry signals drove the prediction — as
 context for retrieving relevant runbook/incident documents and producing

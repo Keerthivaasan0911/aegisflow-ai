@@ -8,6 +8,7 @@ the trained artifact and run inference.
 
 from app.ml.predictor import ModelNotAvailableError, PipelineFailurePredictor
 from app.schemas.prediction import PredictionRequest, PredictionResponse
+from app.schemas.telemetry import TelemetryCreate
 
 
 class PredictionServiceError(RuntimeError):
@@ -30,3 +31,22 @@ def predict_failure(
         raise PredictionServiceError(str(exc)) from exc
 
     return PredictionResponse(**result)
+
+
+def prediction_request_from_telemetry(telemetry: TelemetryCreate) -> PredictionRequest:
+    """Map an ingested telemetry observation onto the model's prediction request.
+
+    This is the one place where the telemetry API's field names meet the
+    ML feature names. `task_failures` and `pipeline_status` describe the
+    observation but are not model features, so they are not passed on.
+    Units already match (percentages, messages, counts, seconds), and the
+    two schemas share the same bounds, so valid telemetry always maps to
+    a valid request.
+    """
+    return PredictionRequest(
+        cpu_usage=telemetry.cpu_utilization,
+        memory_usage=telemetry.memory_utilization,
+        kafka_lag=telemetry.kafka_lag,
+        retry_count=telemetry.retry_count,
+        processing_time=telemetry.processing_time_seconds,
+    )

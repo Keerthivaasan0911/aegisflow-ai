@@ -99,7 +99,7 @@ failures, and database connection failures. These are original,
 hand-written reference material — not downloaded from anywhere — safe to
 commit and demonstrate the system with.
 
-## Qwen 3 / LLM integration
+## Phi-4 / LLM integration
 
 ```
 root_cause_service  →  LLMService interface  →  OpenAICompatibleProvider  →  local OpenAI-compatible server (e.g. vLLM)
@@ -128,8 +128,8 @@ root_cause_service  →  LLMService interface  →  OpenAICompatibleProvider  �
   (`LLM_PROVIDER=mock`) specifically so the whole system — including
   every automated test — works with no running LLM server. Per the
   project's architecture rules, this is a development/testing fallback
-  ONLY — Qwen 3 remains the intended production reasoning engine, and no
-  other production LLM is introduced.
+  ONLY — Phi-4 is the intended local reasoning engine for the current
+  implementation, accessed through the OpenAI-compatible provider.
 - **`backend/app/llm/factory.py`** — `get_llm_service()`: a
   process-wide singleton, built once, selecting the provider based on
   `Settings.llm_provider`.
@@ -214,7 +214,7 @@ registered in the existing router alongside `health`, `telemetry`, and
 
 `llm_provider` mirrors the configured `LLM_PROVIDER` setting at request
 time (`"mock"` or `"openai_compatible"`) — never fabricated — so a client can tell
-whether an analysis came from the deterministic fallback or real Qwen 3.
+whether an analysis came from the deterministic fallback or real Phi-4.
 
 ### Failure handling
 
@@ -240,18 +240,18 @@ non-machine-specific defaults:
 | `llm_provider`              | `"mock"`                                | or `"openai_compatible"` |
 | `openai_compatible_base_url`             | `"http://localhost:8001/v1"`            | your local vLLM/OpenAI-compatible server |
 | `openai_compatible_model`                 | `"inferenceport-ai/Phi-4-mini-instruct-Q4_K_M-GGUF:Q4_K_M"`               | configurable, not auto-downloaded |
-| `llm_timeout`                  | `30.0` (seconds)                         | HTTP timeout for the Qwen 3 client |
+| `llm_timeout`                  | `30.0` (seconds)                         | HTTP timeout for the OpenAI-compatible LLM client |
 
 No secrets are involved; nothing here is machine-specific by default.
 
 ## Fallback / mock strategy
 
 `LLM_PROVIDER=mock` is the default precisely so this project is testable
-and demonstrable without ever requiring Qwen 3 to actually be running.
-Switching to real Qwen 3 is a configuration change
+and demonstrable without ever requiring Phi-4 to actually be running.
+Switching to real Phi-4 is a configuration change
 (`LLM_PROVIDER=openai_compatible`, plus `openai_compatible_base_url`/`openai_compatible_model` pointing at a
 real local server such as vLLM) — no code changes. The application never
-pretends Qwen 3 is running when it isn't: with `LLM_PROVIDER=openai_compatible` and
+pretends Phi-4 is running when it isn't: with `LLM_PROVIDER=openai_compatible` and
 no server reachable, the endpoint returns HTTP 503 with a clear message,
 rather than silently using the mock. `OpenAICompatibleProvider` can always be
 imported and constructed with zero network activity — it only touches
@@ -267,7 +267,7 @@ made.
   doc, a memory/OOM query surfaces the memory doc).
 - `backend/tests/test_llm.py` — prompt construction, the mock LLM
   (including a check that it never fabricates telemetry values not in
-  its input), and the Qwen 3 provider's construction/JSON-parsing/
+  its input), and the OpenAI-compatible provider's construction/JSON-parsing/
   error-handling logic (unreachable server, malformed JSON, missing
   keys) without needing a real server.
 - `backend/tests/test_root_cause.py` — the full API: valid
@@ -280,32 +280,35 @@ made.
   Phase 3 `conftest.py`** — no test infrastructure changes were needed
   for Phase 4 (see integration notes for why).
 
-## What was verified locally vs. what requires a real Qwen 3 server
+## What was verified locally with the real Phi-4 server
 
-**Verified locally (sandbox), with evidence:**
+**Verified locally, with evidence:**
+
 - RAG document loading, chunking, embedding, indexing, and retrieval —
   against the real 8-document knowledge base.
+
 - The mock LLM provider end-to-end, including via the live API.
+
 - The full root-cause-analysis pipeline (ML prediction → RAG retrieval →
   prompt construction → mock LLM → structured response) via both direct
   unit tests and live HTTP requests against a running FastAPI instance.
-- `OpenAICompatibleProvider` can be constructed/imported with no server running,
-  and correctly raises `LLMUnavailableError` when a request is attempted
-  against an unreachable address, and `LLMResponseError` for malformed
-  JSON / missing keys in a (simulated) response body.
+
+- `OpenAICompatibleProvider` can be constructed/imported with no server
+  running, and correctly raises `LLMUnavailableError` when a request is
+  attempted against an unreachable address, and `LLMResponseError` for
+  malformed JSON / missing keys in a simulated response body.
+
 - Graceful degradation: missing RAG index (200, empty context), missing
   ML model (503), missing/unreachable LLM (503).
 
-**NOT verified (requires an actual Qwen 3 server, unavailable in this
-sandbox):**
-- The quality or correctness of real Qwen 3 output.
-- Whether a real vLLM (or other) server's response shape matches what
-  `OpenAICompatibleProvider` expects byte-for-byte (the OpenAI chat-completions
-  shape is standard, but only the mock path and simulated response
-  bodies were exercised — not a live server).
+- The real local Phi-4 integration was verified end-to-end. The
+  OpenAI-compatible `llama.cpp` server was started locally and the real
+  `POST /api/v1/root-cause-analysis` endpoint returned HTTP 200 with
+  `llm_provider="openai_compatible"`.
 
-This project does not claim "fully verified" for the Qwen 3 path — only
-for the mock path and the provider's error-handling logic in isolation.
+- Phi-4 successfully generated the root-cause analysis, explanation,
+  evidence, and recommended actions from the provided telemetry,
+  ML prediction, and retrieved RAG context.
 
 ## Limitations
 
@@ -314,29 +317,37 @@ for the mock path and the provider's error-handling logic in isolation.
   method than a real sentence-transformers/embedding model — swap in
   `SentenceTransformerEmbeddingProvider` where model downloads are
   available for better retrieval quality.
+
 - The knowledge base is a small, hand-written set of example documents,
   not a comprehensive troubleshooting corpus.
-- The mock LLM's reasoning is rule-based and intentionally simple — it
-  demonstrates the request/response contract and architecture, not the
-  quality of real LLM reasoning.
+
+- The mock LLM's reasoning is rule-based and intentionally simple —
+  it demonstrates the request/response contract and architecture, not
+  the quality of mock LLM reasoning.
+
 - No caching/rate-limiting on LLM calls; each request calls the
   configured provider directly.
+
 - No persistence of past root-cause analyses (no history/audit log yet).
 
 ## Future production improvements
 
-- Real Qwen 3 output evaluation once a local server is available;
-  possibly a small eval set of telemetry scenarios with expected root
-  causes.
+- Further Phi-4 output evaluation using a structured evaluation set of
+  telemetry scenarios with expected root causes and recommended actions.
+
 - Larger, curated knowledge base; consider a real embedding model
   (sentence-transformers or similar) once network-restricted
   environments aren't a constraint.
+
 - Persist and reuse a built RAG index (`rag/ingestion/build_index.py` +
   `RAG_INDEX_PATH`) for a larger knowledge base where rebuilding at every
   startup becomes non-trivial.
+
 - Streaming LLM responses for the API (currently a single blocking call).
+
 - Confidence scoring surfaced explicitly in the response schema, derived
   from retrieval score + prediction probability, rather than only
   embedded in `explanation` prose.
+
 - Structured logging/tracing of prompt + retrieved context per request,
   for debugging and prompt iteration.

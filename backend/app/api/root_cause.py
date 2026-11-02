@@ -3,7 +3,7 @@
 Wires together the ML predictor, RAG retriever, and LLM service — all
 loaded/cached once per process via FastAPI dependencies — without
 duplicating any of their internals here. This endpoint never trains a
-model, never rebuilds the RAG index, and never talks to Qwen 3 directly;
+model, never rebuilds the RAG index, and never talks to Phi-4 directly;
 it only orchestrates via `app.services.root_cause_service`.
 """
 

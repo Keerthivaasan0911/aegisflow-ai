@@ -5,6 +5,10 @@ service layer end to end. Rather than requiring a live PostgreSQL
 instance for `pytest` to pass, we override the `get_db` dependency with
 a temporary SQLite database for the duration of each test — the
 production `DATABASE_URL` / engine in `app.db.session` is untouched.
+
+The suite also always uses the deterministic mock LLM provider, whatever
+the developer's `backend/.env` selects, so no test depends on a running
+Phi-4 / OpenAI-compatible server. See the note above the `app` imports.
 """
 
 import os
@@ -18,11 +22,20 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.session import Base, get_db
-from app.main import app
+# Force the mock LLM provider for this test process. A developer's backend/.env
+# may set LLM_PROVIDER=openai_compatible for the real Phi-4 server; without this,
+# the root-cause tests would call that server and fail whenever it is not running.
+# pydantic-settings gives environment variables precedence over .env, so this
+# overrides the file's value without modifying the file, and only for this
+# process. It must run before the `app` imports below: get_settings() is cached
+# on first use, and the LLM provider singleton is built from it.
+os.environ["LLM_PROVIDER"] = "mock"
+
+from app.db.session import Base, get_db  # noqa: E402
+from app.main import app  # noqa: E402
 
 # Import models so their tables are registered on Base.metadata.
-from app.models import telemetry  # noqa: F401
+from app.models import telemetry  # noqa: E402, F401
 
 # The top-level `ml/` package (dataset generation, training, inference)
 # lives at the repo root, one level above `backend/`, and isn't on

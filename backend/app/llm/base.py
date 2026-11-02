@@ -1,6 +1,6 @@
 """LLM service interface.
 
-Any backend (Qwen 3 via a local OpenAI-compatible server, the mock
+Any backend (Phi-4 via a local OpenAI-compatible server, the mock
 fallback, or a future alternative model) implements this, so
 `app.services.root_cause_service` never depends on a specific provider.
 """

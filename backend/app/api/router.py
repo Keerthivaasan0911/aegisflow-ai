@@ -12,6 +12,8 @@ Phase 1 convention used by monitoring tooling. Versioned domain routes —
 
 from fastapi import APIRouter
 
+from app.api.alerts import router as alerts_router
+from app.api.copilot import router as copilot_router
 from app.api.health import router as health_router
 from app.api.predictions import router as predictions_router
 from app.api.root_cause import router as root_cause_router
@@ -25,3 +27,5 @@ api_router.include_router(health_router)
 api_router.include_router(telemetry_router, prefix=settings.api_v1_prefix)
 api_router.include_router(predictions_router, prefix=settings.api_v1_prefix)
 api_router.include_router(root_cause_router, prefix=settings.api_v1_prefix)
+api_router.include_router(alerts_router, prefix=settings.api_v1_prefix)
+api_router.include_router(copilot_router, prefix=settings.api_v1_prefix)

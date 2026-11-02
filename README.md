@@ -33,7 +33,7 @@ Failure Probability / Risk Score
 RAG Knowledge Retrieval
         │
         ▼
-Qwen 3 LLM
+Phi-4 LLM
         │
         ▼
 Root-Cause Analysis
@@ -58,7 +58,7 @@ for details on how this foundation maps to the full architecture.
 | Frontend       | React, TypeScript, Vite                                             |
 | ML             | pandas, NumPy, scikit-learn, XGBoost/LightGBM, PyTorch (sequences)  |
 | RAG            | Embedding model, vector database, document ingestion pipeline       |
-| LLM            | Qwen 3 (self-hosted, e.g. vLLM)                                      |
+| LLM            |Phi-4 (self-hosted via llama.cpp)                         |
 | Infrastructure | Docker, Docker Compose                                              |
 
 Only the **Backend** and **Database/Infrastructure** rows are active in this
@@ -339,8 +339,7 @@ actions.
 
 By default this runs entirely locally with **no LLM server required** —
 `LLM_PROVIDER=mock` (the default) uses a deterministic, rule-based
-fallback. To use real Qwen 3, run a local OpenAI-compatible server (e.g.
-vLLM) and set `LLM_PROVIDER=openai_compatible` plus `openai_compatible_base_url`/`openai_compatible_model` in
+fallback. To use real fallback. To use real Phi-4, run the local OpenAI-compatible llama.cpp server and set `LLM_PROVIDER=openai_compatible` plus `openai_compatible_base_url`/`openai_compatible_model` in
 your `.env`.
 
 ```bash
@@ -355,7 +354,7 @@ curl -X POST http://localhost:8000/api/v1/root-cause-analysis \
   }'
 ```
 
-See [`docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md)
+See [`docs/architecture/PHASE4_RAG_PHI4_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_PHI4_ARCHITECTURE.md)
 and [`rag/README.md`](rag/README.md) for the full design, configuration
 options, and limitations.
 
@@ -381,11 +380,11 @@ options, and limitations.
   served via `POST /api/v1/predictions`. See
   [`ml/README.md`](ml/README.md) and
   [`docs/architecture/PHASE3_ML_ARCHITECTURE.md`](docs/architecture/PHASE3_ML_ARCHITECTURE.md).
-- **Phase 4 (this repo state):** RAG knowledge retrieval + Qwen 3 (or a
+- **Phase 4 (this repo state):** RAG knowledge retrieval + Phi-4 (or a
   local mock, by default) root-cause analysis, served via
   `POST /api/v1/root-cause-analysis`. See
   [`rag/README.md`](rag/README.md) and
-  [`docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_QWEN3_ARCHITECTURE.md).
+  [`docs/architecture/PHASE4_RAG_PHI4_ARCHITECTURE.md`](docs/architecture/PHASE4_RAG_PHI4_ARCHITECTURE.md).
 - **Phase 5:** Frontend dashboard.
 
 ## License

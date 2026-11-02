@@ -94,4 +94,8 @@ def test_get_recent_telemetry(client: TestClient) -> None:
 def test_health_still_works_alongside_telemetry(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "service": "aegisflow-backend"}
+    assert response.json() == {
+        "status": "healthy",
+        "service": "aegisflow-backend",
+        "database": "ok",
+    } 

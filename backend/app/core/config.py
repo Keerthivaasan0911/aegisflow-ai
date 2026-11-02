@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     openai_compatible_model: str = "inferenceport-ai/Phi-4-mini-instruct-Q4_K_M-GGUF:Q4_K_M"
     llm_timeout: float = 30.0
 
+    # Alerts (Phase 6.5): an active alert resolves automatically after this
+    # many consecutive non-HIGH stored predictions for its pipeline. A
+    # lifecycle rule over the model's own outputs, not a risk threshold.
+    alert_auto_resolve_after: int = 4
+
 
 @lru_cache
 def get_settings() -> Settings:

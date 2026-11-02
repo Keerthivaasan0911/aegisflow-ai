@@ -6,14 +6,23 @@ lag, retries, processing time, task failures, and overall status). These
 records are the raw signal that later phases (feature engineering, ML
 failure prediction) will consume — this model intentionally does not
 compute or store any derived/aggregated values yet.
+
+The automatic failure prediction for an observation (Phase 6.2) is stored
+in its own table, `telemetry_predictions`, and reached through the
+one-to-one `prediction` relationship below. Likewise, the automatic
+root-cause analysis of a high-risk observation (Phase 6.3) is stored in
+`telemetry_root_cause_analyses`, reached through `root_cause_analysis`.
+No prediction or analysis columns live on this table.
 """
 
 from datetime import datetime
 
 from sqlalchemy import DateTime, Float, Integer, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
+from app.models.prediction import TelemetryPrediction
+from app.models.root_cause import TelemetryRootCauseAnalysis
 
 
 class TelemetryRecord(Base):
@@ -35,6 +44,21 @@ class TelemetryRecord(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    # ORM relationship only — no column on this table. None when no
+    # prediction was stored (model unavailable, or ingested before Phase 6.2).
+    prediction: Mapped[TelemetryPrediction | None] = relationship(
+        back_populates="telemetry",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    # ORM relationship only — no column on this table. None unless the stored
+    # prediction was HIGH risk and the automatic analysis succeeded.
+    root_cause_analysis: Mapped[TelemetryRootCauseAnalysis | None] = relationship(
+        back_populates="telemetry",
+        uselist=False,
+        cascade="all, delete-orphan",
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid only

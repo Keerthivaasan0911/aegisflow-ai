@@ -1,7 +1,7 @@
 """
 Mock LLM provider.
 
-A deterministic, rule-based stand-in for Qwen 3, used by default (see
+A deterministic, rule-based stand-in for Phi-4, used by default (see
 `Settings.llm_provider`, default `"mock"`) and in all automated tests so
 nothing in this project requires a running LLM server to be exercised.
 It reasons directly over the structured `context` dict (not the
@@ -12,9 +12,9 @@ reproducible and inspectable.
 This is intentionally simple: it is NOT meant to demonstrate the quality
 of real root-cause reasoning, only to prove the request/response
 contract (`app.schemas.root_cause`) and the surrounding architecture
-work end to end without Qwen 3 actually running. Per the project's
+work end to end without Phi-4 actually running. Per the project's
 architecture rules, this mock is a development/testing fallback ONLY —
-it never replaces Qwen 3 as the intended production reasoning engine,
+it never replaces Phi-4 as the intended production reasoning engine,
 and no other production LLM is introduced.
 """
 

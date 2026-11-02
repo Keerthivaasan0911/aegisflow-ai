@@ -17,6 +17,7 @@ from typing import Any
 import httpx
 
 from app.llm.base import LLMResponseError, LLMService, LLMUnavailableError
+from app.llm.copilot_prompt import COPILOT_REQUIRED_KEYS, COPILOT_SYSTEM_PROMPT
 from app.llm.prompt_builder import SYSTEM_PROMPT
 
 REQUIRED_KEYS = {"root_cause", "explanation", "evidence", "recommended_actions"}
@@ -31,10 +32,27 @@ class OpenAICompatibleProvider(LLMService):
         self._timeout = timeout
 
     def generate_analysis(self, prompt: str, context: dict[str, Any]) -> dict[str, Any]:
+        return self._complete_json(SYSTEM_PROMPT, prompt, REQUIRED_KEYS)
+
+    def generate_copilot_answer(self, prompt: str, context: dict[str, Any]) -> dict[str, Any]:
+        """The same server, timeout and error handling as root-cause analysis,
+        with the Copilot's own system prompt and reply validation."""
+        return self._complete_json(
+            COPILOT_SYSTEM_PROMPT, prompt, COPILOT_REQUIRED_KEYS, require_object=True
+        )
+
+    def _complete_json(
+        self,
+        system_prompt: str,
+        prompt: str,
+        required_keys: set[str],
+        *,
+        require_object: bool = False,
+    ) -> dict[str, Any]:
         payload = {
             "model": self._model,
             "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2,
@@ -49,7 +67,7 @@ class OpenAICompatibleProvider(LLMService):
             response.raise_for_status()
         except httpx.HTTPError as exc:
             raise LLMUnavailableError(
-                f"Could not reach Qwen 3 server at {self._base_url}: {exc}"
+                f"Could not reach OpenAI-compatible LLM server at {self._base_url}: {exc}"
             ) from exc
 
         try:
@@ -57,13 +75,18 @@ class OpenAICompatibleProvider(LLMService):
             content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, ValueError) as exc:
             raise LLMResponseError(
-                f"Unexpected response shape from Qwen 3 server: {exc}"
+                f"Unexpected response shape from OpenAI-compatible LLM server: {exc}"
             ) from exc
 
-        return self._parse_json_content(content)
+        return self._parse_json_content(content, required_keys, require_object=require_object)
 
     @staticmethod
-    def _parse_json_content(content: str) -> dict[str, Any]:
+    def _parse_json_content(
+        content: str,
+        required_keys: set[str] = REQUIRED_KEYS,
+        *,
+        require_object: bool = False,
+    ) -> dict[str, Any]:
         text = content.strip()
         # Tolerate a model that wraps JSON in a markdown code fence despite
         # instructions not to.
@@ -78,8 +101,11 @@ class OpenAICompatibleProvider(LLMService):
         except json.JSONDecodeError as exc:
             raise LLMResponseError(f"LLM response was not valid JSON: {exc}") from exc
 
-        if not REQUIRED_KEYS.issubset(data.keys()):
-            missing = REQUIRED_KEYS - data.keys()
+        if require_object and not isinstance(data, dict):
+            raise LLMResponseError("LLM response was not a JSON object.")
+
+        if not required_keys.issubset(data.keys()):
+            missing = required_keys - data.keys()
             raise LLMResponseError(f"LLM response missing required key(s): {missing}")
 
         return data

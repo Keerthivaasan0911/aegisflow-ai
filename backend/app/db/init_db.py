@@ -10,7 +10,7 @@ Phase 1 architecture doc flags as upcoming.
 # Import models so they are registered on Base.metadata before
 # create_all() runs below. New models should be imported here as they
 # are added in later phases.
-from app.models import telemetry  # noqa: F401
+from app.models import alert, prediction, root_cause, telemetry  # noqa: F401
 
 from app.db.session import Base, engine
 
